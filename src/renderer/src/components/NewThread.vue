@@ -44,7 +44,12 @@
                     :is-dark="themeStore.isDark"
                   ></ModelIcon>
                   <!-- <Icon icon="lucide:message-circle" class="w-5 h-5 text-muted-foreground" /> -->
-                  <h2 class="text-xs font-bold max-w-[150px] truncate">{{ name }}</h2>
+                  <h2 class="text-xs font-bold max-w-[200px] truncate">
+                    {{ name }}
+                    <span v-if="getProviderName()" class="text-muted-foreground font-normal">
+                      | {{ getProviderName() }}
+                    </span>
+                  </h2>
                   <Badge
                     v-for="tag in activeModel.tags"
                     :key="tag"
@@ -59,6 +64,7 @@
               </PopoverTrigger>
               <PopoverContent align="start" class="p-0 w-80">
                 <ModelSelect
+                  :key="refreshKey"
                   :type="[ModelType.Chat, ModelType.ImageGeneration]"
                   @update:model="handleModelUpdate"
                 />
@@ -171,6 +177,12 @@ const name = computed(() => {
   return activeModel.value?.name ? activeModel.value.name.split('/').pop() : ''
 })
 
+const getProviderName = () => {
+  if (!activeModel.value?.providerId) return ''
+  const provider = settingsStore.providers.find((p) => p.id === activeModel.value?.providerId)
+  return provider?.name || activeModel.value?.providerId || ''
+}
+
 watch(
   () => activeModel.value,
   async () => {
@@ -269,6 +281,29 @@ watch(
         }
       }
     }
+  },
+  { immediate: true, deep: true }
+)
+
+// 添加额外的监听，确保模型变化时UI及时更新
+const refreshKey = ref(0)
+watch(
+  () => settingsStore.enabledModels.length,
+  () => {
+    // 当模型列表长度发生变化时，强制重新评估模型选择
+    console.log('[NewThread] Models length changed, triggering model refresh...')
+    refreshKey.value++ // 增加refreshKey来强制重新渲染组件
+  },
+  { immediate: true }
+)
+
+// 添加对settingsStore的全面监听，确保任何模型相关的变化都能被检测到
+watch(
+  () => settingsStore.sortedProviders,
+  () => {
+    // 当提供商排序发生变化时，刷新模型选择
+    console.log('[NewThread] Providers updated, triggering model refresh...')
+    refreshKey.value++
   },
   { immediate: true, deep: true }
 )

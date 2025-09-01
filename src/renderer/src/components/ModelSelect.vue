@@ -7,7 +7,7 @@
     />
     <div class="flex flex-col max-h-64 overflow-y-auto">
       <div v-for="provider in filteredProviders" :key="provider.id">
-        <div class="text-xs text-muted-foreground px-2">{{ provider.name }}</div>
+        <div class="text-xs text-muted-foreground px-2">{{ provider.name || provider.id }}</div>
         <div class="p-1">
           <div
             v-for="model in provider.models"

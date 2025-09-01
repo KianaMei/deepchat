@@ -69,7 +69,7 @@ export class OpenAICompatibleProvider extends BaseLLMProvider {
   protected openai!: OpenAI
   protected isNoModelsApi: boolean = false
   // 添加不支持 OpenAI 标准接口的供应商黑名单
-  private static readonly NO_MODELS_API_LIST: string[] = []
+  private static readonly NO_MODELS_API_LIST: string[] = ['deepseek']
 
   constructor(provider: LLM_PROVIDER, configPresenter: IConfigPresenter) {
     super(provider, configPresenter)

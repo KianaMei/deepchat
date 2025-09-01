@@ -14,7 +14,7 @@
         <PopoverTrigger as-child>
           <Button variant="outline" class="flex items-center gap-1.5 px-2 h-7 relative" size="sm">
             <ModelIcon :model-id="model.providerId" :is-dark="themeStore.isDark"></ModelIcon>
-            <h2 class="text-xs font-bold">{{ model.name }}</h2>
+            <h2 class="text-xs font-bold">{{ model.name }}{{ getProviderName() ? ' | ' + getProviderName() : '' }}</h2>
             <Badge
               v-for="tag in model.tags"
               :key="tag"
@@ -373,6 +373,13 @@ const props = withDefaults(
 )
 
 const modelSelectOpen = ref(false)
+const getProviderName = () => {
+  if (!props.model?.providerId) return ''
+  const provider = settingsStore.providers.find((p) => p.id === props.model?.providerId)
+  // 优先显示供应商显示名；若无，则回退显示 providerId，确保始终可见
+  return provider?.name || props.model?.providerId || ''
+}
+
 const handleModelUpdate = (model: MODEL_META) => {
   chatStore.updateChatConfig({
     modelId: model.id,

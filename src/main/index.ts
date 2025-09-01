@@ -1,4 +1,5 @@
 import { app, dialog } from 'electron'
+import path from 'node:path'
 import { LifecycleManager, registerCoreHooks } from './presenter/lifecyclePresenter'
 import { getInstance, Presenter } from './presenter'
 import { electronApp } from '@electron-toolkit/utils'
@@ -30,6 +31,21 @@ let presenter: Presenter
 app.whenReady().then(async () => {
   // Set app user model id for windows
   electronApp.setAppUserModelId('com.wefonk.deepchat')
+
+  // Use isolated userData for dev/testing to avoid touching release data
+  try {
+    const explicitDir = process.env.DEEPCHAT_USER_DATA_DIR
+    const profile = process.env.DEEPCHAT_PROFILE
+    if (explicitDir && explicitDir.trim()) {
+      app.setPath('userData', explicitDir)
+    } else if (process.env.NODE_ENV === 'development') {
+      const base = app.getPath('appData')
+      const name = `DeepChat${profile ? `-${profile}` : '-Dev'}`
+      app.setPath('userData', path.join(base, name))
+    }
+  } catch (e) {
+    console.warn('Failed to set isolated userData dir:', e)
+  }
   try {
     console.log('main: Application lifecycle startup')
     await lifecycleManager.start()
